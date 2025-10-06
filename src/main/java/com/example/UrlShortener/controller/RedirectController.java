@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RedirectController {
 
     private final UrlShortService service;
+
     public RedirectController(UrlShortService service) {
         this.service = service;
     }

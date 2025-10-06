@@ -1,14 +1,11 @@
 package com.example.UrlShortener.service;
 
+import com.example.UrlShortener.entity.UrlPair;
 import com.example.UrlShortener.repository.UrlShortRepository;
 import org.springframework.stereotype.Service;
 
-import com.example.UrlShortener.entity.UrlPair;
-import org.springframework.web.bind.annotation.PostMapping;
-
 import java.security.SecureRandom;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class UrlShortService {
@@ -23,6 +20,10 @@ public class UrlShortService {
     }
 
     public String GenerateShortFromLong(String urlLong) {
+        if (!urlLong.startsWith("http://") && !urlLong.startsWith("https://")) {
+            urlLong = "http://" + urlLong;
+        }
+
         Optional<UrlPair> existing = repository.findByOriginalUrl(urlLong);
         if (existing.isPresent()) {
             return existing.get().getShortCode();
@@ -51,5 +52,4 @@ public class UrlShortService {
         return repository.findByShortCode(shortCode)
                 .map(UrlPair::getOriginalUrl);
     }
-
 }

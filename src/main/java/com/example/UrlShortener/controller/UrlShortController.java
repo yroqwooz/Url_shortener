@@ -4,6 +4,10 @@ import com.example.UrlShortener.dto.UrlRequest;
 import com.example.UrlShortener.service.UrlShortService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.util.Collections;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/url")
@@ -26,20 +30,18 @@ public class UrlShortController {
     }
 
     @PostMapping("/shorten")
-    public ResponseEntity<String> ShortUrl(@RequestBody UrlRequest request) {
+    public ResponseEntity<Map<String, String>> shorten(@RequestBody UrlRequest request) {
         if (request == null || request.originalUrl == null || request.originalUrl.isEmpty()) {
-            return ResponseEntity.badRequest().body("URL is empty");
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", "URL is empty"));
         }
-        String shortCode = service.GenerateShortFromLong(request.originalUrl);
-        return ResponseEntity.ok(shortCode);
-    }
 
-//    @GetMapping("/{shortCode}")
-//    public ResponseEntity<Object> redirectToOriginal(@PathVariable String shortCode) {
-//        return service.findOriginalUrl(shortCode)
-//                .map(originalUrl -> ResponseEntity.status(302)
-//                        .header("Location", originalUrl)
-//                        .build())
-//                        .orElseGet(() -> ResponseEntity.notFound().build());
-//    }
+        String shortCode = service.GenerateShortFromLong(request.originalUrl);
+
+        String shortUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/{code}")
+                .buildAndExpand(shortCode)
+                .toUriString();
+
+        return ResponseEntity.ok(Collections.singletonMap("shortUrl", shortUrl));
+    }
 }
